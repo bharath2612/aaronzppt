@@ -189,6 +189,7 @@ body:not(.reader) .reveal #problem-gap .inv-call h3{white-space:nowrap}
 .set-list input:focus-visible+.set-switch{outline:2px solid var(--ink);outline-offset:2px}
 .set-list input:disabled+.set-switch{opacity:.45}
 .set-rate{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.set-rate select:disabled{opacity:.45}
 .set-rate select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .set-toggle{position:relative;display:inline-flex}
 .set-toggle input{position:absolute;opacity:0;width:1px;height:1px}

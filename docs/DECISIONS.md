@@ -315,3 +315,11 @@ This replaces the 2026-11-26 entries where they differ (the cheque being cashed,
 - 2026-11-30: the draft brief's ready-homes slide was rewritten to match. It says the buyer is kept informed only in the notes, and does not mention a login.
 - 2026-11-27: Manchester City blue `#6CADDF` is the AaronzPay colour for "Pay" in the wordmark from now on. So far it is applied only to the uncommitted flows PDF; the brief still uses indigo.
 - 2026-11-30: the flows PDF now shows only the advanced flow, on one page, without the "Recommended" tag. It is laid out in HTML with large type instead of embedding the Excalidraw PNGs, because the user found the first layout hard to read. Copy follows the user's plain-wording rule.
+
+## 2026-11-30: ready homes switch on the market and commission slides
+
+- The user asked for the market slides to show off-plan and ready homes, with a settings switch: off is the previous deck, on changes the market and commission figures, and ready homes get their own commission rate setting.
+- Claude's choices, open to change: the switch is off by default so the shared brief and its PDF stay as they were; the ready rate runs 1% to 3% with 2% as default; the bars stay as they are and only the side cards, source lines and commission slide change, because the off-plan and ready split is only to hand for 2025 and 2026 (Dubai DLD transaction export, Abu Dhabi ADREC transaction records) and Sharjah 2024.
+- "Ready" is every sale the land department marks as ready, which includes land and commercial, not only homes. Cards say "ready sales" for that reason.
+- Dubai 2026 off-plan stays at the deck's AED 200.9B; the local DLD export gives AED 201.1B. Ready 2026 (AED 222.5B) comes from the export, and the two add up to the AED 423.4B bar.
+- Sharjah 2024 ready is derived: AED 28.4B sales less AED 12.0B off-plan.

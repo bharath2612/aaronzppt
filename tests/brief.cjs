@@ -161,15 +161,42 @@ const fs=require('node:fs');const crypto=require('node:crypto');
  assert.deepEqual(await out.locator('#commission .cm-row:not(.cm-head):not(.cm-total) strong').allTextContents(),['AED 14.6B','AED 10.0B','AED 3.0B','AED 5.2B','AED 0.56B']);assert.match(await out.locator('#commission .c-head>p:not(.c-eyebrow)').textContent(),/average of 5%/);
  // Estimate toggle: off shows "Not yet published"; on fills Sharjah 2025, Sharjah 2026 and RAK 2026 from market movement, tagged EST, and adds them to the totals.
  assert.equal(await out.locator('#commission .na').count(),3);assert.equal(await out.locator('.cm-est-note').evaluate(e=>e.hidden),true);
- await out.click('#settingsToggle');await out.locator('.set-toggle').click();await out.click('.set-close');
+ await out.click('#settingsToggle');await out.locator('.set-toggle').filter({has:out.locator('#setEst')}).click();await out.click('.set-close');
  const shj25=11.98907533*65.6/39.939442771,shj26=shj25*46.5/65.6,rak26=11.198476786*2.123794299/3.192316419,m=v=>'AED '+(v>=1?v.toFixed(1):v.toFixed(2))+'B';
  assert.equal(await out.locator('#commission .na').count(),0);assert.equal(await out.locator('#commission .cm-est-tag').count(),3);assert.equal(await out.locator('.cm-est-note').evaluate(e=>e.hidden),false);
  assert.deepEqual(await out.locator('#commission .cm-total strong').allTextContents(),[m((292.886732524+59.22+11.198476786+shj25)*.05),m((200.915946076+103.33+rak26+shj26)*.05)]);
  assert.deepEqual(await out.locator('[data-cm-est] strong').allTextContents(),[shj25,shj26,rak26].map(v=>m(v*.05)+'EST'));
  assert.equal(Math.round((65.6/39.939442771-1)*100),64);
- await out.click('#settingsToggle');await out.locator('.set-toggle').click();await out.click('.set-close');assert.equal(await out.locator('#commission .na').count(),3);
+ await out.click('#settingsToggle');await out.locator('.set-toggle').filter({has:out.locator('#setEst')}).click();await out.click('.set-close');assert.equal(await out.locator('#commission .na').count(),3);
+ // Ready homes: off by default (the deck above is unchanged). On swaps the market cards to the off-plan and ready split and adds ready commission at its own rate; off restores everything.
+ assert.equal(await out.locator('#setReadyRate').isDisabled(),true);
+ // Visible text: hidden parts removed (innerText would fall back to all text on slides that are not on screen).
+ const seen=sel=>out.locator(sel).evaluate(e=>{const c=e.cloneNode(true);c.querySelectorAll('[hidden]').forEach(n=>n.remove());return c.textContent;});
+ const cards=()=>out.evaluate(()=>['market','market-ad','market-sharjah','market-rak'].map(id=>[...document.querySelectorAll('#'+id+' .bar-side strong')].map(e=>e.textContent)));
+ await out.click('#settingsToggle');await out.click('.set-all');await out.click('.set-close');
+ const before=await cards();
+ await out.click('#settingsToggle');await out.locator('.set-toggle').filter({has:out.locator('#setReady')}).click();await out.click('.set-close');
+ assert.deepEqual(await cards(),[['AED 680B','AED 292.9B','AED 389.6B'],['AED 94B','AED 59.2B','AED 32.8B'],['AED 65.6B','AED 12.0B','AED 16.4B'],['AED 14.4B','AED 11.2B','AED 3.2B']]);
+ assert.match(await seen('#market-rak .bar-side'),/sold in 2025, off.plan and ready/);assert.match(await seen('#market .source'),/Off-plan and ready: DLD transaction data for 2025/);
+ const op25=[292.886732524,59.22,11.198476786],rd25=[389.617699529,32.750204859,3.192316419],op26=[200.915946076,103.33],rd26=[222.473700649,32.518219123,2.123794299],add=l=>l.reduce((a,b)=>a+b,0);
+ const ready=(o,r)=>m(add(o)*.05+add(r)*.02);
+ assert.deepEqual(await out.locator('#commission .cm-total strong').allTextContents(),[ready(op25,rd25),ready(op26,rd26)]);
+ assert.equal(await seen('#commission h2'),ready([...op25,...op26],[...rd25,...rd26])+' of commission in under two years');
+ await out.evaluate(()=>deck.slide([...document.querySelectorAll('.slides>section')].findIndex(x=>x.id==='commission')));assert.equal(await out.locator('#slideTitle').textContent(),ready([...op25,...op26],[...rd25,...rd26])+' of commission in under two years');
+ assert.match(await seen('#commission .c-head>p:not(.c-eyebrow)'),/average of 5% of off-plan sales and 2% of ready sales, the commission brokerages earn\./);
+ assert.deepEqual(await out.locator('#commission .cm-row:not(.cm-head):not(.cm-total) strong').allTextContents(),[[op25[0],rd25[0]],[op26[0],rd26[0]],[op25[1],rd25[1]],[op26[1],rd26[1]],[op25[2],rd25[2]],[0,rd26[2]]].map(([o,r])=>m(o*.05+r*.02)));
+ assert.equal(await out.locator('#commission .cm-row').filter({hasText:'Sharjah'}).locator('.na').count(),2);assert.match(await out.locator('#commission .cm-row').filter({hasText:'Ras Al Khaimah'}).textContent(),/AED 2\.1B ready, off.plan not published/);
+ await out.click('#settingsToggle');await out.selectOption('#setReadyRate','3');await out.click('.set-close');
+ assert.equal(await out.locator('#commission .cm-total strong').first().textContent(),m(add(op25)*.05+add(rd25)*.03));assert.match(await seen('#commission .source'),/ready sales value at an average of 3%, same sources/);
+ await out.click('#settingsToggle');await out.locator('.set-toggle').filter({has:out.locator('#setEst')}).click();await out.click('.set-close');
+ const shr25=(28.4-11.98907533)*65.6/39.939442771,shr26=shr25*46.5/65.6;
+ assert.deepEqual(await out.locator('#commission .cm-total strong').allTextContents(),[m((add(op25)+shj25)*.05+(add(rd25)+shr25)*.03),m((add(op26)+rak26+shj26)*.05+(add(rd26)+shr26)*.03)]);
+ assert.equal(await out.locator('#commission .na').count(),0);assert.equal(await out.locator('.cm-rd-est-note').evaluate(e=>e.hidden),false);
+ await out.click('#settingsToggle');await out.locator('.set-toggle').filter({has:out.locator('#setEst')}).click();await out.locator('.set-toggle').filter({has:out.locator('#setReady')}).click();await out.click('.set-close');
+ assert.deepEqual(await cards(),before);assert.equal(await seen('#commission h2'),'AED 33.4B of off-plan commission in under two years');assert.deepEqual(await out.locator('#commission .cm-total strong').allTextContents(),['AED 18.2B','AED 15.2B']);
+ assert.equal(await out.locator('#commission .na').count(),3);assert(!/ready/i.test(await seen('#commission')),'ready text shown with ready homes off');
  await out.emulateMedia({media:'screen'});await out.reload();await out.waitForFunction(()=>typeof deck!=='undefined'&&deck.isReady());assert.equal(await out.locator('#commission .cm-total strong').first().textContent(),'AED 18.2B','rate not remembered');
  await out.evaluate(()=>{localStorage.clear();});await out.close();
- assert.deepEqual(errors,[]);console.log('Passed: financier brief deck, nineteen slide layouts, thank-you slide, market figures, problem slides, outcome slide, old-address redirect, settings sheet, PDF for current settings, commission rate and estimates, phone slides and mobile reader layout.');
+ assert.deepEqual(errors,[]);console.log('Passed: financier brief deck, nineteen slide layouts, thank-you slide, market figures, problem slides, outcome slide, old-address redirect, settings sheet, PDF for current settings, commission rate and estimates, ready homes switch, phone slides and mobile reader layout.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

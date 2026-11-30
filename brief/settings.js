@@ -1,7 +1,7 @@
 // Deck settings: a side sheet to pick the primary colour and hide or show slides.
 // Choices are saved in this browser only, so they never change what other viewers see.
 (()=>{
- const HIDDEN_KEY='brief-hidden-slides',ACCENT_KEY='brief-accent',RATE_KEY='brief-commission-rate',EST_KEY='brief-commission-estimate';
+ const HIDDEN_KEY='brief-hidden-slides',ACCENT_KEY='brief-accent',RATE_KEY='brief-commission-rate',EST_KEY='brief-commission-estimate',READY_KEY='brief-ready-homes',RRATE_KEY='brief-ready-rate';
  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
  const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{/* Storage can be blocked; the choice still applies for this visit. */}};
  const accents=[['orange','Orange','#ff6b35'],['blue','Blue','#6ea8ff'],['indigo','Indigo','#a5a6f6'],['amber','Amber','#f5b83d'],['slate','Slate','#a9b8cb']];
@@ -41,25 +41,54 @@
  const DEFAULT_RATE=4,rates=[3,3.5,4,4.5,5,5.5,6];
  let rate=read(RATE_KEY,DEFAULT_RATE);if(!rates.includes(rate))rate=DEFAULT_RATE;
  let estimate=read(EST_KEY,false)===true;
+ // Ready homes: off by default, so the deck shows off-plan only, as before. On adds ready sales to the market cards and the commission slide.
+ const DEFAULT_RRATE=2,rrates=[1,1.5,2,2.5,3];
+ let rrate=read(RRATE_KEY,DEFAULT_RRATE);if(!rrates.includes(rrate))rrate=DEFAULT_RRATE;
+ let ready=read(READY_KEY,false)===true;
+ const cells=[...document.querySelectorAll('#commission .cm-row>span[data-rd],#commission .cm-row>span[data-rd-est]')];
+ const original=new Map(cells.map(c=>[c,c.innerHTML]));
+ const cards=[...document.querySelectorAll('[data-rd-value]')].map(c=>({c,strong:c.querySelector('strong').textContent,label:c.querySelector('span').textContent}));
+ const sales=v=>'AED '+v.toFixed(1)+'B';
  const money=v=>'AED '+(v>=1?v.toFixed(1):v.toFixed(2))+'B';
  const sum=list=>list.split(',').reduce((a,b)=>a+parseFloat(b),0);
  function applyRate(){
-  const r=rate/100;
+  const r=rate/100,rr=rrate/100;
+  cells.forEach(c=>{c.innerHTML=original.get(c);});
   document.querySelectorAll('[data-cm]').forEach(el=>{el.textContent=money(parseFloat(el.dataset.cm)*r);});
   document.querySelectorAll('[data-cm-sum]').forEach(el=>{el.textContent=money((sum(el.dataset.cmSum)+(estimate&&el.dataset.cmEstSum?sum(el.dataset.cmEstSum):0))*r);});
   // Unpublished cells: an estimate when switched on, otherwise "Not yet published".
   document.querySelectorAll('[data-cm-est]').forEach(el=>{const b=parseFloat(el.dataset.cmEst);el.innerHTML=estimate?'<strong>'+money(b*r)+'<i class="cm-est-tag">EST</i></strong><em>on AED '+b.toFixed(1)+'B off&#8209;plan, estimated</em>':'<em class="na">Not yet published</em>';});
   document.querySelectorAll('.cm-est-note').forEach(el=>{el.hidden=!estimate;});
   document.querySelectorAll('.cm-rate').forEach(el=>{el.textContent=rate+'%';});
+  document.querySelectorAll('.cm-rrate').forEach(el=>{el.textContent=rrate+'%';});
+  document.querySelectorAll('.cm-kind').forEach(el=>{el.textContent=ready?'':'off-plan ';});
+  document.querySelectorAll('[data-ready]').forEach(el=>{el.hidden=(el.dataset.ready==='on')!==ready;});
+  document.querySelectorAll('.cm-rd-est-note').forEach(el=>{el.hidden=!(ready&&estimate);});
+  cards.forEach(({c,strong,label})=>{c.querySelector('strong').textContent=ready?c.dataset.rdValue:strong;c.querySelector('span').textContent=ready?c.dataset.rdLabel:label;});
+  if(!ready)return;
+  // Each cell adds the ready commission to the off-plan commission; a part with no published value is named, or estimated when estimates are on.
+  cells.forEach(c=>{
+   const known=c.querySelector('[data-cm]');
+   const op=known?parseFloat(known.dataset.cm):(estimate&&c.dataset.cmEst?parseFloat(c.dataset.cmEst):null);
+   const rd=c.dataset.rd?parseFloat(c.dataset.rd):(estimate&&c.dataset.rdEst?parseFloat(c.dataset.rdEst):null);
+   if(op===null&&rd===null){c.innerHTML='<em class="na">Not yet published</em>';return;}
+   const est=(!known&&op!==null)||(!c.dataset.rd&&rd!==null);
+   const parts=[op===null?'':sales(op)+' off&#8209;plan',rd===null?'':sales(rd)+' ready'].filter(Boolean).join(' + ');
+   const missing=op===null?', off&#8209;plan not published':rd===null?', ready not published':'';
+   c.innerHTML='<strong>'+money((op||0)*r+(rd||0)*rr)+(est?'<i class="cm-est-tag">EST</i>':'')+'</strong><em>'+parts+missing+'</em>';
+  });
+  document.querySelectorAll('[data-cm-sum]').forEach(el=>{el.textContent=money((sum(el.dataset.cmSum)+(estimate&&el.dataset.cmEstSum?sum(el.dataset.cmEstSum):0))*r+(sum(el.dataset.rdSum)+(estimate&&el.dataset.rdEstSum?sum(el.dataset.rdEstSum):0))*rr);});
  }
  applyRate();
- document.getElementById('deckPdf').addEventListener('click',e=>{if(root.dataset.accent===DEFAULT_ACCENT&&hidden.size===0&&rate===DEFAULT_RATE&&!estimate)return;e.preventDefault();window.print();});
+ document.getElementById('deckPdf').addEventListener('click',e=>{if(root.dataset.accent===DEFAULT_ACCENT&&hidden.size===0&&rate===DEFAULT_RATE&&!estimate&&!ready&&rrate===DEFAULT_RRATE)return;e.preventDefault();window.print();});
  const button=document.getElementById('settingsToggle');
  const scrim=document.createElement('div');scrim.className='set-scrim';scrim.hidden=true;
  const sheet=document.createElement('aside');sheet.id='settingsSheet';sheet.className='set-sheet';sheet.hidden=true;sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','Deck settings');
  sheet.innerHTML='<div class="set-head"><h2>Settings</h2><button type="button" class="set-close" aria-label="Close settings">×</button></div>'
   +'<h3>Primary colour</h3><div class="set-swatches" role="radiogroup" aria-label="Primary colour">'+accents.map(([id,name,color])=>'<button type="button" role="radio" data-accent-id="'+id+'" aria-label="'+name+'" title="'+name+'"><i style="background:'+color+'"></i><span>'+name+'</span></button>').join('')+'</div>'
+  +'<h3>Market</h3><label class="set-rate">Include ready homes<span class="set-toggle"><input type="checkbox" role="switch" id="setReady"><i class="set-switch"></i></span></label>'
   +'<h3>Commission rate</h3><label class="set-rate">Average off-plan commission<select id="setRate">'+rates.map(r=>'<option value="'+r+'">'+r+'%</option>').join('')+'</select></label>'
+  +'<label class="set-rate">Average ready-home commission<select id="setReadyRate">'+rrates.map(r=>'<option value="'+r+'">'+r+'%</option>').join('')+'</select></label>'
   +'<label class="set-rate">Estimate unpublished values<span class="set-toggle"><input type="checkbox" role="switch" id="setEst"><i class="set-switch"></i></span></label>'
   +'<div class="set-row"><h3>Slides</h3><button type="button" class="set-all">Show all</button></div><ul class="set-list"></ul>'
   +'<p class="set-foot">Saved in this browser only. The shared link is not changed; the PDF button follows these settings.</p>';
@@ -85,5 +114,9 @@
  rateSelect.addEventListener('change',()=>{rate=parseFloat(rateSelect.value);save(RATE_KEY,rate);applyRate();});
  const estBox=sheet.querySelector('#setEst');estBox.checked=estimate;
  estBox.addEventListener('change',()=>{estimate=estBox.checked;save(EST_KEY,estimate);applyRate();});
+ const readyBox=sheet.querySelector('#setReady'),rrateSelect=sheet.querySelector('#setReadyRate');
+ readyBox.checked=ready;rrateSelect.value=String(rrate);rrateSelect.disabled=!ready;
+ readyBox.addEventListener('change',()=>{ready=readyBox.checked;rrateSelect.disabled=!ready;save(READY_KEY,ready);applyRate();updateNavigation();});
+ rrateSelect.addEventListener('change',()=>{rrate=parseFloat(rrateSelect.value);save(RRATE_KEY,rrate);applyRate();});
  sheet.querySelector('.set-all').addEventListener('click',()=>{hidden.clear();save(HIDDEN_KEY,[]);refresh();paint();});
 })();
