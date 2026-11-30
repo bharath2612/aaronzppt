@@ -102,7 +102,7 @@ There's no backend or build pipeline. GitHub Pages publishes it from `main`: htt
   - Flow 1, the manual flow (`aaronz-ready-homes-process.*`): the broker hands the 2% cheque to AaronzPay, which holds it until transfer day. The one risk highlighted is cheque pickup and delivery.
   - Flow 2, the advanced flow, recommended (`aaronz-ready-homes-ai-flow.*`): the 2% cheque stays with the broker; the broker uploads a photo of it and the MOU, AI checks them and each milestone document; the brokerage gives one security cheque or direct debit mandate at onboarding; after the transfer-day swap the broker brings the manager's cheque to AaronzPay in person for the last 20%.
   - `aaronz-ready-homes-flow.*` (2026-11-26, off-plan beside ready homes) is superseded: it shows the 2% cheque being cashed and no staged payout.
-  - **Decided 2026-11-29:** the advanced flow only. The draft brief's ready-homes slide (`#business-model-ready`) follows it since 2026-11-30. The PDF still shows both flows; its redesign (pages laid out in HTML, "Pay" in `#6CADDF`, plainer wording) is local and uncommitted because the user said "Not yet".
+  - **Decided 2026-11-29:** the advanced flow only. The draft brief's ready-homes slide (`#business-model-ready`) follows it since 2026-11-30. Since 2026-11-30 the PDF is one page showing only the advanced flow, laid out in HTML by `export-ready-homes-pdf.cjs` with "Pay" in `#6CADDF`; the lines below about two pages and the manual flow describe the 2026-11-27 version. The Excalidraw files for both flows are kept.
 - **Developer flow diagram** (`diagrams/aaronz-developer-flows.*`, 161 elements). It has three sections:
   - the brokerage journey (Flow A, sale not yet done; Flow B, sale done, yet to raise invoice; Express/Normal at step 2);
   - the developer integration models from the whiteboard;
@@ -120,11 +120,12 @@ There's no backend or build pipeline. GitHub Pages publishes it from `main`: htt
 - `npm run export:brief-draft` rebuilt `brief-draft/index.html` and the draft PDF (24 pages).
 - `npm test` passed all five suites: main deck (26 slides), Imtiaz deck (8), investor deck (13), financier brief (19), draft brief (24, ready-homes slide on the advanced flow).
 - The ready-homes slide was checked in the desktop and phone screenshots.
+- `node diagrams/export-ready-homes-pdf.cjs` wrote the one-page flows PDF; its layout checks passed and the page was read afterwards. `npm test` was run again after it and passed all five suites.
 - No lint or build scripts are configured.
 
 ## Next
 
-- **Ready (secondary) deals:** the advanced flow is the one to build (2026-11-29). The user has a prompt for the product codebase that covers the AI checks of the cheque against Contract F and a new buyer login. Next in this repo: a ready-homes commission row, pricing and credit risk in the draft brief; decide whether to commit the redesigned flows PDF and whether it should drop the manual flow. Open: what the buyer login shows, the second-payout milestone for cash buyers, how money already paid out comes back if a deal falls through, and whether the brief's wordmark moves from indigo to `#6CADDF`.
+- **Ready (secondary) deals:** the advanced flow is the one to build (2026-11-29). The user has a prompt for the product codebase that covers the AI checks of the cheque against Contract F and a new buyer login. Next in this repo: a ready-homes commission row, pricing and credit risk in the draft brief; Open: what the buyer login shows, the second-payout milestone for cash buyers, how money already paid out comes back if a deal falls through, and whether the brief's wordmark moves from indigo to `#6CADDF`.
 - **Draft brief:** the user decides the pricing option, the rate, the Option 2 split, AaronzPay's share, the overdue cut-off days and the cancellation rule, then says whether to merge it into the brief.
 - **Financier brief:** decide on the share-link option for hide/show; get a legal view on money returning to the Aaronz capital pool; review the 4% off-plan commission slide.
 0. **Investor deck:** the user confirms the recalculated fee table, raise amount and use of funds. Also decide the market-figure mismatch in `docs/PROBLEMS.md`, which affects the Imtiaz market slide.

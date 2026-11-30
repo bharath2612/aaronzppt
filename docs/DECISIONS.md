@@ -314,3 +314,4 @@ This replaces the 2026-11-26 entries where they differ (the cheque being cashed,
 - The buyer is to be kept in the loop, so the product may need a buyer login. What it shows is not decided.
 - 2026-11-30: the draft brief's ready-homes slide was rewritten to match. It says the buyer is kept informed only in the notes, and does not mention a login.
 - 2026-11-27: Manchester City blue `#6CADDF` is the AaronzPay colour for "Pay" in the wordmark from now on. So far it is applied only to the uncommitted flows PDF; the brief still uses indigo.
+- 2026-11-30: the flows PDF now shows only the advanced flow, on one page, without the "Recommended" tag. It is laid out in HTML with large type instead of embedding the Excalidraw PNGs, because the user found the first layout hard to read. Copy follows the user's plain-wording rule.

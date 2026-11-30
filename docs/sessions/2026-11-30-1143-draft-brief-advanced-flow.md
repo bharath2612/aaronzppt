@@ -31,12 +31,15 @@ None.
 
 `npm run export:brief-draft` wrote the page and a 24-page PDF. `npm test` passed all five suites. The slide was checked in the desktop and phone screenshots.
 
+## Follow-up, same day
+
+The user said "Yes, advanced only". Removed the manual flow from `diagrams/export-ready-homes-pdf.cjs`, dropped the "Recommended" tag and the page count, rebuilt `diagrams/aaronz-ready-homes-flows.pdf` (one page, read after the build) and committed both with the 2026-11-27 redesign. `npm test` passed all five suites again. Start commit 1507479; end commit is the one that adds this section.
+
 ## Unfinished
 
-- The redesigned flows PDF and its script are uncommitted, and the PDF still shows the manual flow.
 - Pricing and credit risk slides still describe off-plan only.
 - The brief's wordmark is still indigo.
 
 ## Exact next step
 
-Ask the user whether to commit the flows PDF, and whether it should now show only the advanced flow.
+Ready-homes commission row, pricing and credit risk in the draft brief, when the user asks.
