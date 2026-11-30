@@ -29,12 +29,12 @@ const {build}=require('../tools/build-brief-draft.cjs');
   assert.equal(await page.locator('#'+id+'>.conf').textContent(),conf,id+' confidentiality line');
   assert(await page.locator('#'+id+'>.conf').evaluate(el=>{const n=el.parentElement.querySelector(':scope>.source');return !n||n.getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1;}),id+' confidentiality line overlaps the source');
  }
- // Ready homes: the same six-step rail, financed against the buyer's 2% commission cheque, which the brokerage cashes on transfer day to repay.
+ // Ready homes: a six-step rail. The 2% cheque stays with the broker, AI checks it against the MOU, the commission is paid in four stages and a manager's cheque repays on transfer day.
  assert.match(await page.locator('#business-model-ready h2').textContent(),/2% commission cheque/);
- assert.deepEqual(await page.locator('#business-model-ready .rail .who').allTextContents(),['Buyer','Brokerage','AaronzPay','Finance partner','Brokerage','Finance partner']);
- assert.deepEqual(await page.locator('#business-model-ready .rail h3').allTextContents(),await page.locator('#business-model .rail h3').allTextContents().then(h=>['Signs the MOU and gives two cheques',h[1],'Holds the 2% cheque and approves',h[3],'Cashes the 2% cheque on transfer day',h[5]]));
- assert.equal(await page.locator('#business-model-ready .rail li:first-child .sub').textContent(),'8% deposit and 2% commission');
- assert.match(await page.locator('#business-model-ready .inv-call').textContent(),/cannot be taken back/);
+ assert.deepEqual(await page.locator('#business-model-ready .rail .who').allTextContents(),['Buyer','Brokerage','AaronzPay','Finance partner','Buyer','Finance partner']);
+ assert.deepEqual(await page.locator('#business-model-ready .rail h3').allTextContents(),['Signs the MOU and gives two cheques','Uploads the 2% cheque and the signed MOU','AI checks the cheque against the MOU','Pays the commission in four stages','Gives a manager\u2019s cheque on transfer day','Settles and pays the fee']);
+ assert.deepEqual(await page.locator('#business-model-ready .rail .sub').allTextContents(),['8% deposit and 2% commission','The cheque stays with the broker','Buyer name, payee and amount','50%, 15%, 15% and 20%','In place of the 2% cheque','To AaronzPay']);
+ assert.match(await page.locator('#business-model-ready .inv-call').textContent(),/both written to the finance partner/);assert.doesNotMatch(await page.locator('#business-model-ready').textContent(),/cannot be taken back|Cashes|Holds the 2% cheque/);
  assert.match(await page.locator('#business-model-ready aside.notes').textContent(),/2 to 4 weeks .* cash .* 6 to 8 weeks .* mortgage/);
  // Pricing: one AED 100,000 commission through two options; the finance partner earns the same 1.5% either way.
  assert.deepEqual(await page.locator('#pricing .px-opt h3').allTextContents(),['Brokerage pays','Brokerage and developer share']);

@@ -306,3 +306,11 @@ This replaces the 2026-11-26 entries where they differ (the cheque being cashed,
 - Cash buyers have no valuation or offer letter; the user will define another milestone, so it is not shown as a risk.
 - Still open: which flow to go with, and how money already paid out comes back if a deal falls through.
 - The flows are named "manual flow" and "advanced flow" (the user's names; earlier drafts said "practically possible" and "AI-native").
+
+## 2026-11-29: ready homes use the advanced flow only, with AI checks and a buyer login
+
+- The user chose the advanced flow only; the manual flow (AaronzPay holding the 2% cheque) is dropped.
+- AI must cross-check the 2% cheque against Contract F (the MOU), starting with the buyer's name. Claude proposed also checking the payee and the amount; the draft brief shows those three.
+- The buyer is to be kept in the loop, so the product may need a buyer login. What it shows is not decided.
+- 2026-11-30: the draft brief's ready-homes slide was rewritten to match. It says the buyer is kept informed only in the notes, and does not mention a login.
+- 2026-11-27: Manchester City blue `#6CADDF` is the AaronzPay colour for "Pay" in the wordmark from now on. So far it is applied only to the uncommitted flows PDF; the brief still uses indigo.
