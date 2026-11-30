@@ -7,6 +7,8 @@ const fs=require('node:fs');const crypto=require('node:crypto');
  try{
  const url=pathToFileURL(process.cwd()+'/brief/index.html').href;const errors=[];
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>errors.push(e.message));
+ // These checks cover the off-plan only view (ready homes switched off), which is the deck as it was before ready homes; the default, ready homes on, is checked further down.
+ await page.addInitScript(()=>localStorage.setItem('brief-ready-homes','false'));
  page.on('requestfailed',r=>errors.push('failed to load '+r.url()));
  await page.goto(url);await page.waitForFunction(()=>typeof deck!=='undefined'&&deck.isReady());await page.evaluate(()=>document.fonts.ready);
  // The financier brief: market, commissions, the three problems, the solution and the outcome.
@@ -155,8 +157,12 @@ const fs=require('node:fs');const crypto=require('node:crypto');
  await out.emulateMedia({media:'print'});assert.equal(await out.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--brand').trim()),'#8f5a00');
  await out.setViewportSize({width:1440,height:800});await out.waitForTimeout(150);for(const id of ['market','problem-gap','outcome'])await out.locator('#'+id).screenshot({path:'.build/brief-print-'+id+'.png'});
  assert.deepEqual(await out.evaluate(()=>[...document.querySelectorAll('.slides>section')].filter(s=>s.offsetHeight!==799||s.offsetWidth!==1440).map(s=>s.id)),[],'print pages must fit a 1440x800 page');
+ // Ready homes are on by default; switch them off for the off-plan rate checks that follow.
+ await out.emulateMedia({media:'screen'});await out.setViewportSize({width:1440,height:1000});
+ assert.equal(await out.locator('#commission h2').textContent(),'AED 40.4B of commission in under two years');assert.deepEqual(await out.locator('#market .bar-side strong').allTextContents(),['AED 680B','AED 292.9B','AED 389.6B']);
+ await out.click('#settingsToggle');assert.equal(await out.locator('#setReady').isChecked(),true);await out.locator('.set-toggle').filter({has:out.locator('#setReady')}).click();await out.click('.set-close');
  // Commission rate: the settings dropdown recalculates every commission figure, and a changed rate prints.
- await out.emulateMedia({media:'screen'});await out.setViewportSize({width:1440,height:1000});await out.click('#settingsToggle');await out.selectOption('#setRate','5');await out.click('.set-close');
+await out.click('#settingsToggle');await out.selectOption('#setRate','5');await out.click('.set-close');
  assert.equal(await out.locator('#commission h2').textContent(),'AED 33.4B of off-plan commission in under two years');assert.deepEqual(await out.locator('#commission .cm-total strong').allTextContents(),['AED 18.2B','AED 15.2B']);
  assert.deepEqual(await out.locator('#commission .cm-row:not(.cm-head):not(.cm-total) strong').allTextContents(),['AED 14.6B','AED 10.0B','AED 3.0B','AED 5.2B','AED 0.56B']);assert.match(await out.locator('#commission .c-head>p:not(.c-eyebrow)').textContent(),/average of 5%/);
  // Estimate toggle: off shows "Not yet published"; on fills Sharjah 2025, Sharjah 2026 and RAK 2026 from market movement, tagged EST, and adds them to the totals.

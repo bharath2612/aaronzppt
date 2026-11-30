@@ -32,12 +32,15 @@ See `docs/DECISIONS.md`, 2026-11-30.
 
 `npm test` passed all five suites. Screenshots checked for the market and commission slides with the switch on.
 
+## Follow-up: on by default
+
+The user said "Turn it on". `brief/settings.js` now defaults to ready homes on, and the PDF button downloads the site file when ready homes are on. `tests/brief.cjs` checks the default (AED 40.4B) and runs the earlier off-plan checks with ready homes switched off. Re-exported the brief and draft PDFs, read the brief PDF, and `npm test` passed all five suites. Start commit b1a9bcf.
+
 ## Unfinished
 
-- Whether the switch should be on by default.
 - The market bars still show one total per year; a per-year split would need the DLD database for 2020 to 2024.
 - The investor and Imtiaz decks' market slides are unchanged.
 
 ## Exact next step
 
-Ask the user whether ready homes should be on by default.
+Whatever the user asks next; candidates are a per-year split in the bars and ready homes on the investor deck's market slide.

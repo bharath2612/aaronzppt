@@ -41,10 +41,10 @@
  const DEFAULT_RATE=4,rates=[3,3.5,4,4.5,5,5.5,6];
  let rate=read(RATE_KEY,DEFAULT_RATE);if(!rates.includes(rate))rate=DEFAULT_RATE;
  let estimate=read(EST_KEY,false)===true;
- // Ready homes: off by default, so the deck shows off-plan only, as before. On adds ready sales to the market cards and the commission slide.
- const DEFAULT_RRATE=2,rrates=[1,1.5,2,2.5,3];
+ // Ready homes: on by default (the user's choice, 2026-11-30). Off shows off-plan only, the deck as it was before.
+ const DEFAULT_READY=true,DEFAULT_RRATE=2,rrates=[1,1.5,2,2.5,3];
  let rrate=read(RRATE_KEY,DEFAULT_RRATE);if(!rrates.includes(rrate))rrate=DEFAULT_RRATE;
- let ready=read(READY_KEY,false)===true;
+ let ready=read(READY_KEY,DEFAULT_READY)===true;
  const cells=[...document.querySelectorAll('#commission .cm-row>span[data-rd],#commission .cm-row>span[data-rd-est]')];
  const original=new Map(cells.map(c=>[c,c.innerHTML]));
  const cards=[...document.querySelectorAll('[data-rd-value]')].map(c=>({c,strong:c.querySelector('strong').textContent,label:c.querySelector('span').textContent}));
@@ -80,7 +80,7 @@
   document.querySelectorAll('[data-cm-sum]').forEach(el=>{el.textContent=money((sum(el.dataset.cmSum)+(estimate&&el.dataset.cmEstSum?sum(el.dataset.cmEstSum):0))*r+(sum(el.dataset.rdSum)+(estimate&&el.dataset.rdEstSum?sum(el.dataset.rdEstSum):0))*rr);});
  }
  applyRate();
- document.getElementById('deckPdf').addEventListener('click',e=>{if(root.dataset.accent===DEFAULT_ACCENT&&hidden.size===0&&rate===DEFAULT_RATE&&!estimate&&!ready&&rrate===DEFAULT_RRATE)return;e.preventDefault();window.print();});
+ document.getElementById('deckPdf').addEventListener('click',e=>{if(root.dataset.accent===DEFAULT_ACCENT&&hidden.size===0&&rate===DEFAULT_RATE&&!estimate&&ready===DEFAULT_READY&&rrate===DEFAULT_RRATE)return;e.preventDefault();window.print();});
  const button=document.getElementById('settingsToggle');
  const scrim=document.createElement('div');scrim.className='set-scrim';scrim.hidden=true;
  const sheet=document.createElement('aside');sheet.id='settingsSheet';sheet.className='set-sheet';sheet.hidden=true;sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','Deck settings');

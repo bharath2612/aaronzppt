@@ -323,3 +323,4 @@ This replaces the 2026-11-26 entries where they differ (the cheque being cashed,
 - "Ready" is every sale the land department marks as ready, which includes land and commercial, not only homes. Cards say "ready sales" for that reason.
 - Dubai 2026 off-plan stays at the deck's AED 200.9B; the local DLD export gives AED 201.1B. Ready 2026 (AED 222.5B) comes from the export, and the two add up to the AED 423.4B bar.
 - Sharjah 2024 ready is derived: AED 28.4B sales less AED 12.0B off-plan.
+- 2026-11-30, later: the user said "Turn it on". Ready homes are now on by default; the site and both PDFs show the commission headline as AED 40.4B. Anyone who had switched it off in their browser keeps their choice.
